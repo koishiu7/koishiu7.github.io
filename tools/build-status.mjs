@@ -12,6 +12,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import YAML from "yaml"
+import { slugifyFilePath, simplifySlug } from "@quartz-community/utils"
 
 import { normalizeStatus } from "./lib/status.mjs"
 
@@ -27,12 +28,16 @@ const GROUPS = [
   { key: "unknown", label: "未评估", desc: "还没标状态" },
 ]
 
+function isJunk(name) {
+  return /^(未命名|Untitled)/i.test(name)
+}
+
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (entry.name.startsWith(".") || SKIP_DIRS.has(entry.name)) continue
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) walk(full, out)
-    else if (entry.name.endsWith(".md")) out.push(full)
+    else if (entry.name.endsWith(".md") && !isJunk(entry.name)) out.push(full)
   }
   return out
 }
@@ -50,11 +55,8 @@ function readNote(file) {
   }
   const body = match ? raw.slice(match[0].length) : raw
   const h1 = body.match(/^#\s+(.+)$/m)?.[1]?.trim()
-  const slug = path
-    .relative(CONTENT, file)
-    .replace(/\\/g, "/")
-    .replace(/\.md$/, "")
-    .replace(/(^|\/)index$/, "")
+  const rel = path.relative(CONTENT, file).replace(/\\/g, "/")
+  const slug = simplifySlug(slugifyFilePath(rel)).replace(/^\/+/, "")
   return {
     file,
     slug,
@@ -62,6 +64,8 @@ function readNote(file) {
     status: normalizeStatus(fm.status ?? fm.maturity ?? fm.stage ?? fm["状态"]),
     modified: fm.modified ?? fm.updated ?? fm.date ?? null,
     draft: fm.draft === true,
+    isPdf: Boolean(fm.paperFile),
+    bodyLength: body.trim().length,
   }
 }
 
@@ -69,7 +73,7 @@ const notes = walk(CONTENT)
   .filter((f) => path.resolve(f) !== path.resolve(OUT))
   .filter((f) => path.basename(f, ".md").toLowerCase() !== "index") // 首页 / 目录页是导航，不算笔记
   .map(readNote)
-  .filter((n) => !n.draft)
+  .filter((n) => !n.draft && (n.bodyLength >= 15 || n.isPdf))
 
 const groups = new Map(GROUPS.map((g) => [g.key, []]))
 for (const note of notes) groups.get(note.status ?? "unknown").push(note)
@@ -79,8 +83,8 @@ for (const list of groups.values()) {
 
 const link = (note) =>
   `- [${note.title}](${encodeURI(note.slug === "" ? "/" : `/${note.slug}`)})${
-    note.modified ? `：更新于 ${String(note.modified).slice(0, 10)}` : ""
-  }`
+    note.isPdf ? " `[PDF]`" : ""
+  }${note.modified ? `：更新于 ${String(note.modified).slice(0, 10)}` : ""}`
 
 const lines = []
 lines.push("---")

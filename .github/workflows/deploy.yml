@@ -12,6 +12,8 @@ on:
       - "quartz.config.yaml"
       - "bibliography.bib"
       - "quartz/**"
+      - "tools/**"
+      - "plugins/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/deploy.yml"
@@ -67,6 +69,10 @@ jobs:
       - name: 生成笔记状态总览
         # 扫描 frontmatter 的 status，生成 /状态 页面（不提交，每次构建重写）
         run: node tools/build-status.mjs
+
+      - name: 生成首页门户与小论文索引
+        # 每次 Obsidian 提交推送自动重建首页学科矩阵、统计数字与 PDF 论文表
+        run: node tools/build-index.mjs
 
       - name: 构建站点
         run: npx quartz build

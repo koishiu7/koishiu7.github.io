@@ -1,126 +1,201 @@
 // ============================================================
-//  ArchWiki 风格 · 朴素版
-//  原则：白底、细线、蓝链接、无装饰
-//  —— 去掉毛玻璃、渐变、圆角卡片和阴影，只留结构和层级
+//  Koishiu 哲学与知识百科 · ArchWiki 理性蓝灰 × SEP 学术排版
+//  原则：克制、清晰、高可读、零冗余装饰，专注阅读与检索效率
 // ============================================================
 
-// ---------------------------------------------- 变量
+// ---------------------------------------------- 设计 Token
 
 :root {
-  --bodyFont: "Inter", "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC",
-    "Microsoft YaHei", system-ui, sans-serif;
-  --headerFont: var(--bodyFont);
-  --codeFont: "JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace,
+  --bodyFont: "Inter", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC",
+    "Hiragino Sans GB", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --serifFont: "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC",
+    "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+  --headerFont: var(--serifFont);
+  --codeFont: "JetBrains Mono", "IBM Plex Mono", "Cascadia Code", ui-monospace,
     "SFMono-Regular", Menlo, monospace;
 
-  // ArchWiki 的配色
-  --aw-text: #202122;
-  --aw-text-sub: #54595d;
-  --aw-link: #3366cc;
-  --aw-link-visited: #795cb2;
-  --aw-link-hover: #4477dd;
-  --aw-border: #a2a9b1;
-  --aw-border-light: #c8ccd1;
-  --aw-surface: #f8f9fa;
-  --aw-code-bg: #f8f9fa;
+  // ArchWiki 理性学术蓝灰（亮色）
+  --aw-bg: #ffffff;
+  --aw-surface: #f6f8fa;
+  --aw-surface-hover: #edf1f5;
+  --aw-border: #d0d7de;
+  --aw-border-light: #e1e6eb;
+  --aw-text: #171d24;
+  --aw-body: #2d3640;
+  --aw-text-sub: #5d6874;
+  --aw-link: #0f5c8a;
+  --aw-link-hover: #093b59;
+  --aw-link-visited: #425478;
+  --aw-link-ul: rgba(15, 92, 138, 0.32);
+  --aw-brand-soft: rgba(15, 92, 138, 0.08);
+  --aw-code-bg: #f6f8fa;
+
+  // 维护状态语义色
+  --st-stable: #1f6f50;
+  --st-growing: #0f5c8a;
+  --st-seed: #5d6874;
+  --st-stale: #9a5b13;
+
+  // 侧边栏与正文宽度
+  --aw-sidebar: 15.25rem;
+  --aw-toggle-size: 1.3rem;
+  --aw-prose-width: 720px;
+  --aw-wide-width: 920px;
 }
 
 html[saved-theme="dark"] {
-  --aw-text: #eaecf0;
-  --aw-text-sub: #a2a9b1;
-  --aw-link: #6e9fd4;
-  --aw-link-visited: #a98bd0;
-  --aw-link-hover: #8fb8e0;
-  --aw-border: #54595d;
-  --aw-border-light: #404244;
-  --aw-surface: #1c1f22;
-  --aw-code-bg: #1c1f22;
+  --aw-bg: #13161a;
+  --aw-surface: #1a1e24;
+  --aw-surface-hover: #222830;
+  --aw-border: #363e48;
+  --aw-border-light: #262c34;
+  --aw-text: #eaeff5;
+  --aw-body: #c5cdd6;
+  --aw-text-sub: #8894a2;
+  --aw-link: #58ace0;
+  --aw-link-hover: #8ac8ee;
+  --aw-link-visited: #93a7d1;
+  --aw-link-ul: rgba(88, 172, 224, 0.34);
+  --aw-brand-soft: rgba(88, 172, 224, 0.13);
+  --aw-code-bg: #1a1e24;
+
+  --st-stable: #4eb882;
+  --st-growing: #58ace0;
+  --st-seed: #8d99a6;
+  --st-stale: #ddb050;
 }
 
-// ---------------------------------------------- 基础
+// ---------------------------------------------- 基础与顶部 Arch 蓝细线
 
 body {
-  background: var(--light);
+  background: var(--aw-bg);
+  color: var(--aw-body);
   font-family: var(--bodyFont);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+
+  // 顶部 3px Arch 蓝学术品牌细线
+  &::before {
+    content: "";
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--aw-link);
+    z-index: 50;
+    pointer-events: none;
+  }
 }
 
-// 顶栏：一条细线，无毛玻璃
 header {
-  background: var(--light) !important;
+  background: var(--aw-bg) !important;
   border-bottom: 1px solid var(--aw-border-light);
   backdrop-filter: none;
 }
 
-// ---------------------------------------------- 正文
+// ---------------------------------------------- 黄金正文栏宽控制
 
+#quartz-body .center > .page-header,
+#quartz-body .center > article,
+#quartz-body .center > hr,
+#quartz-body .center > .page-footer {
+  width: 100%;
+  max-width: var(--aw-prose-width);
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+// 首页门户与 PDF 论文预览页适当放宽至 920px
+body[data-slug="index"] #quartz-body .center > .page-header,
+body[data-slug="index"] #quartz-body .center > article,
+body[data-slug="index"] #quartz-body .center > hr,
+body[data-slug="index"] #quartz-body .center > .page-footer,
+body:has(.pdf-viewer) #quartz-body .center > .page-header,
+body:has(.pdf-viewer) #quartz-body .center > article,
+body:has(.pdf-viewer) #quartz-body .center > hr,
+body:has(.pdf-viewer) #quartz-body .center > .page-footer {
+  max-width: var(--aw-wide-width);
+}
+
+// ---------------------------------------------- 正文排版（Quartz article + Obsidian 兼容）
+
+article,
 .markdown-preview-view,
 .markdown-rendered {
   font-family: var(--bodyFont);
-  font-size: 0.94rem;
-  line-height: 1.72;
-  color: var(--aw-text);
-  // 保留了 md 里的换行之后，长单词/URL 更可能在窄屏撑出横向滚动条
+  font-size: 0.96rem;
+  line-height: 1.82;
+  color: var(--aw-body);
   overflow-wrap: break-word;
 
   p {
-    margin: 0.8em 0;
+    margin: 0.9em 0;
+    color: var(--aw-body);
+    line-height: 1.82;
     overflow-wrap: break-word;
   }
 
-  // 章节层级：字号 + 上留白 + 分隔线一起降，
-  // 让「节(h1) > 小节(h2) > 条(h3)」在长文里一眼能分出来
+  strong {
+    color: var(--aw-text);
+    font-weight: 600;
+  }
+
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-family: var(--headerFont);
-    font-weight: 600;
+    font-family: var(--serifFont);
+    font-weight: 700;
     color: var(--aw-text);
-    line-height: 1.32;
-    margin-top: 1.8em;
-    margin-bottom: 0.55em;
+    line-height: 1.38;
+    margin-top: 1.9em;
+    margin-bottom: 0.65em;
+    letter-spacing: -0.01em;
   }
 
-  // 第一个元素不要顶上空一大块
   > :first-child {
     margin-top: 0;
   }
 
-  // 一级章节：粗分隔线，上面留最多空白
   h1 {
-    font-size: 1.55rem;
+    font-size: 1.52rem;
     margin-top: 2.2em;
-    padding-bottom: 0.3em;
+    padding-bottom: 0.35em;
     border-bottom: 1px solid var(--aw-border);
   }
 
-  // 二级：细分隔线
   h2 {
-    font-size: 1.25rem;
-    padding-bottom: 0.24em;
+    font-size: 1.28rem;
+    padding-bottom: 0.28em;
     border-bottom: 1px solid var(--aw-border-light);
   }
 
-  // 三级及以下：只靠字号和字重，不再画线
   h3 {
-    font-size: 1.08rem;
+    font-family: var(--bodyFont);
+    font-size: 1.06rem;
+    font-weight: 600;
   }
 
   h4 {
+    font-family: var(--bodyFont);
     font-size: 0.98rem;
+    font-weight: 600;
   }
 
   ul,
   ol {
-    padding-left: 1.4em;
-    margin: 0.6em 0;
+    padding-left: 1.45em;
+    margin: 0.65em 0;
   }
 
   li {
-    margin: 0.25em 0;
+    margin: 0.3em 0;
+    color: var(--aw-body);
   }
 
   li > ul,
@@ -131,105 +206,540 @@ header {
   hr {
     border: none;
     border-top: 1px solid var(--aw-border-light);
-    margin: 2.2em 0;
+    margin: 2em 0;
   }
 
-  // 图片：左对齐，细边框，无圆角
-  // box-sizing 要带上边框算，否则 max-width:100% + 1px 边框会溢出 2px
+  // 图片统一装裱：细边框 + 轻圆角 + 点击可放大
   img {
+    display: block;
     max-width: 100%;
+    height: auto;
     box-sizing: border-box;
     border: 1px solid var(--aw-border-light);
-    margin: 0.8em 0;
+    border-radius: 4px;
+    margin: 1rem 0;
+    background: var(--aw-surface);
+  }
+
+  img.aw-zoomable {
+    cursor: zoom-in;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+
+    &:hover {
+      border-color: var(--aw-link);
+    }
   }
 }
 
-// ---------------------------------------------- 链接（ArchWiki 的核心观感）
+// 暗色模式下给白底截图/扫描件微弱降亮，防止刺眼
+html[saved-theme="dark"] article img {
+  filter: brightness(0.88) contrast(1.04);
+}
+
+// ---------------------------------------------- 链接（彻底告别蓝底荧光笔胶带感）
+
+a.internal {
+  background-color: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  line-height: inherit;
+  font-weight: 500;
+}
 
 article a {
   color: var(--aw-link);
-  text-decoration: none;
-  border-bottom: none;
+  text-decoration: underline;
+  text-decoration-color: var(--aw-link-ul);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  font-weight: 500;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 
   &:hover {
     color: var(--aw-link-hover);
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    text-decoration-color: var(--aw-link-hover);
   }
 
   &:visited {
     color: var(--aw-link-visited);
   }
-}
 
-// 首页条目的「蓝色粗体标题 + 灰色描述」
-body[data-slug="index"] article {
-  ul {
-    column-count: 2;
-    column-gap: 3rem;
-    list-style: none;
-    padding-left: 0;
-    margin: 0.8em 0 1.6em;
-  }
-
-  li {
-    break-inside: avoid;
-    padding: 0 0 0 0.9rem;
-    margin: 0 0 0.85rem;
-    font-size: 0.92rem;
-    line-height: 1.5;
+  &.broken {
     color: var(--aw-text-sub);
-  }
-
-  // 标题独占一行，描述自然落到下一行
-  li strong {
-    display: block;
-    margin-bottom: 0.1rem;
-    font-weight: 700;
-    font-size: 0.98rem;
-  }
-
-  li strong a {
-    color: var(--aw-link);
-  }
-
-  h2 {
-    margin-top: 1.5em;
+    text-decoration-style: dashed;
+    opacity: 0.72;
   }
 }
 
-// 首页是门户：不显示日期、标签和评论区（它们属于具体文章）
-body[data-slug="index"] .content-meta,
-body[data-slug="index"] .giscus {
-  display: none;
-}
-
-@media all and (max-width: 800px) {
-  body[data-slug="index"] article ul {
-    column-count: 1;
-  }
-}
-
-// 标签
-.tag-link,
-a.tag-link {
-  display: inline-block;
-  padding: 0 0.45em;
-  margin: 0 0.3em 0.2em 0;
-  font-size: 0.8rem;
-  color: var(--aw-link);
-  background: var(--aw-surface);
-  border: 1px solid var(--aw-border-light);
-  border-radius: 2px;
+// Zotero / 参考文献引文降噪
+article a[href^="#bib-"],
+article .csl-entry a {
+  font-weight: 400;
+  font-size: 0.9em;
+  color: var(--aw-text-sub);
+  text-decoration-color: var(--aw-border);
 
   &:hover {
-    text-decoration: none;
+    color: var(--aw-link);
+    text-decoration-color: var(--aw-link);
+  }
+}
+
+// ---------------------------------------------- 哲学原典引文块（SEP 风格）
+
+article blockquote,
+blockquote {
+  margin: 1.25em 0;
+  padding: 0.8rem 1.1rem;
+  border-left: 2.5px solid var(--aw-link);
+  border-radius: 0 3px 3px 0;
+  background: var(--aw-surface);
+  color: var(--aw-body);
+  font-family: var(--serifFont);
+  font-size: 0.94rem;
+  line-height: 1.8;
+
+  p {
+    margin: 0.4em 0;
+    color: var(--aw-body);
+
+    &:first-child {
+      margin-top: 0;
+    }
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+// ---------------------------------------------- 首页门户（ArchWiki 引导 × SEP 哲学矩阵）
+
+body[data-slug="index"] {
+  .article-title,
+  .content-meta,
+  .tags,
+  .giscus,
+  .note-status {
+    display: none !important;
+  }
+
+  #quartz-body .page-header {
+    margin-top: 1.6rem;
+    margin-bottom: 0;
+  }
+
+  // 首页底部没有评论组件时，隐藏多余横线和空白页脚
+  #quartz-body .center > hr,
+  #quartz-body .center > .page-footer {
+    display: none;
+  }
+}
+
+.wiki-hero {
+  padding-bottom: 1.4rem;
+  margin-bottom: 1.8rem;
+  border-bottom: 1px solid var(--aw-border);
+}
+
+.wiki-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.wiki-hero-kicker {
+  font-family: var(--codeFont);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--aw-link);
+  margin-bottom: 0.35rem;
+}
+
+.wiki-hero-title {
+  font-family: var(--serifFont);
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--aw-text);
+  line-height: 1.28;
+  margin: 0 0 0.45rem;
+}
+
+.wiki-hero-desc {
+  margin: 0 !important;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--aw-text-sub) !important;
+  max-width: 38rem;
+}
+
+.wiki-stats {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-family: var(--codeFont);
+  font-size: 0.78rem;
+  color: var(--aw-text-sub);
+  flex-shrink: 0;
+}
+
+.wiki-stat-item {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--aw-border-light);
+
+  &:first-child {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  strong {
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: var(--aw-text);
+    font-weight: 700;
+  }
+
+  &.is-stable strong {
+    color: var(--st-stable);
+  }
+}
+
+// 3 步快速引导条（Start Here）
+.wiki-start-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.wiki-start-card {
+  display: block;
+  padding: 0.75rem 0.9rem;
+  background: var(--aw-surface);
+  border: 1px solid var(--aw-border-light);
+  border-radius: 3px;
+  text-decoration: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--aw-link);
+    background: var(--aw-surface-hover);
+  }
+}
+
+.wiki-start-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--aw-link);
+  margin-bottom: 0.25rem;
+}
+
+.wiki-start-hint {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--aw-text-sub);
+}
+
+// 分区标题（§1 / §2 / §3）
+.wiki-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.9rem 0 0.85rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--aw-border-light);
+
+  h2 {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 1.18rem !important;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.wiki-sec-tag {
+  font-family: var(--codeFont);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.08rem 0.4rem;
+  border-radius: 2px;
+  background: var(--aw-brand-soft);
+  color: var(--aw-link);
+}
+
+.wiki-section-more {
+  font-size: 0.8rem;
+  color: var(--aw-text-sub);
+  white-space: nowrap;
+}
+
+// §1 哲学百科分支矩阵
+.wiki-branch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.wiki-branch-card {
+  padding: 0.85rem 0.95rem;
+  background: var(--aw-bg);
+  border: 1px solid var(--aw-border-light);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease;
+
+  &:hover {
     border-color: var(--aw-border);
   }
 }
 
+.wiki-branch-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid var(--aw-border-light);
+}
+
+.wiki-branch-title {
+  font-family: var(--serifFont);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--aw-text) !important;
+  text-decoration: none !important;
+
+  &:hover {
+    color: var(--aw-link) !important;
+    text-decoration: underline !important;
+  }
+}
+
+.wiki-branch-count {
+  font-family: var(--codeFont);
+  font-size: 0.75rem;
+  color: var(--aw-text-sub);
+  flex-shrink: 0;
+}
+
+.wiki-branch-links {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  font-size: 0.82rem;
+  line-height: 1.48;
+
+  li {
+    margin: 0 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.wiki-branch-strip {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--aw-surface);
+  border: 1px solid var(--aw-border-light);
+  border-radius: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1.15rem;
+  font-size: 0.82rem;
+}
+
+.wiki-strip-label {
+  font-weight: 600;
+  color: var(--aw-text-sub);
+}
+
+// §2 小论文与 PDF 列表 + §3 次级两栏
+.wiki-secondary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin-top: 1.6rem;
+}
+
+.wiki-item-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    margin: 0 !important;
+    border-bottom: 1px dotted var(--aw-border-light);
+    font-size: 0.88rem;
+    line-height: 1.5;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.wiki-item-main {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.wiki-item-meta {
+  font-family: var(--codeFont);
+  font-size: 0.74rem;
+  color: var(--aw-text-sub);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wiki-pdf-tag {
+  display: inline-block;
+  font-family: var(--codeFont);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.02rem 0.35rem;
+  border-radius: 2px;
+  background: var(--aw-brand-soft);
+  color: var(--aw-link);
+  border: 1px solid color-mix(in srgb, var(--aw-link) 28%, transparent);
+  line-height: 1.45;
+  vertical-align: middle;
+}
+
+.wiki-archive-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.wiki-archive-box {
+  padding: 0.75rem 0.9rem;
+  background: var(--aw-surface);
+  border: 1px solid var(--aw-border-light);
+  border-radius: 3px;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.wiki-archive-title {
+  font-weight: 600;
+  color: var(--aw-text);
+  margin-bottom: 0.35rem;
+}
+
+.wiki-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+}
+
+.wiki-legend {
+  margin-top: 1.5rem;
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid var(--aw-border-light);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.78rem;
+  color: var(--aw-text-sub);
+}
+
+.wiki-legend-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.wiki-dot {
+  display: inline-block;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  margin-right: 0.25rem;
+  vertical-align: middle;
+
+  &.is-stable {
+    background: var(--st-stable);
+  }
+  &.is-growing {
+    background: var(--st-growing);
+  }
+  &.is-seed {
+    background: var(--st-seed);
+  }
+  &.is-stale {
+    background: var(--st-stale);
+  }
+}
+
+@media all and (max-width: 1020px) {
+  .wiki-branch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media all and (max-width: 720px) {
+  .wiki-start-grid,
+  .wiki-branch-grid,
+  .wiki-secondary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .wiki-hero-title {
+    font-size: 1.55rem;
+  }
+}
+
+// ---------------------------------------------- 标签
+
+.tag-link,
+a.tag-link {
+  display: inline-block;
+  padding: 0.05rem 0.45rem !important;
+  margin: 0 0.3rem 0.25rem 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--aw-link);
+  background: var(--aw-surface) !important;
+  border: 1px solid var(--aw-border-light);
+  border-radius: 2px !important;
+  text-decoration: none !important;
+
+  &:hover {
+    border-color: var(--aw-link);
+    background: var(--aw-surface-hover) !important;
+  }
+}
+
 // ---------------------------------------------- 文件夹索引页
-// ArchWiki 的目录页是纯链接列表，不带日期和摘要
 
 .section-ul {
   list-style: none;
@@ -239,7 +749,7 @@ a.tag-link {
 
 .section-li {
   margin: 0;
-  padding: 0.3rem 0;
+  padding: 0.4rem 0;
   border-bottom: 1px dotted var(--aw-border-light);
 
   &:last-child {
@@ -257,8 +767,8 @@ a.tag-link {
 
 .section .desc h3 {
   font-family: var(--bodyFont);
-  font-size: 0.96rem;
-  font-weight: 400;
+  font-size: 0.95rem;
+  font-weight: 500;
   margin: 0;
   line-height: 1.6;
 }
@@ -268,66 +778,143 @@ a.tag-link {
   margin-left: 0.5rem;
 }
 
-// ---------------------------------------------- 论文 PDF 预览
+// ---------------------------------------------- 论文 PDF 预览器（升级版）
 
 .pdf-viewer {
-  margin: 1.2rem 0;
+  margin: 1.2rem 0 1.6rem;
+  border: 1px solid var(--aw-border);
+  border-radius: 3px;
+  background: var(--aw-surface);
+  overflow: hidden;
+}
+
+.pdf-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 0.9rem;
+  padding: 0.55rem 0.8rem;
+  background: var(--aw-surface);
+  border-bottom: 1px solid var(--aw-border-light);
+}
+
+.pdf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: var(--aw-text-sub);
+  min-width: 0;
+}
+
+.pdf-badge {
+  font-family: var(--codeFont);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.08rem 0.38rem;
+  border-radius: 2px;
+  background: var(--aw-brand-soft);
+  color: var(--aw-link);
+}
+
+.pdf-name {
+  font-weight: 600;
+  color: var(--aw-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 24rem;
+}
+
+.pdf-size {
+  font-family: var(--codeFont);
+  font-size: 0.76rem;
+  color: var(--aw-text-sub);
 }
 
 .pdf-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
 }
 
-// 按钮与链接长得一样：白底、细边框、蓝色文字，跟 ArchWiki 的朴素风格一致
 .pdf-btn {
   appearance: none;
-  display: inline-block;
-  padding: 0.22rem 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.24rem 0.65rem;
   border: 1px solid var(--aw-border);
   border-radius: 2px;
-  background: var(--light);
-  color: var(--aw-link);
+  background: var(--aw-bg);
+  color: var(--aw-body) !important;
   font-family: inherit;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none !important;
   cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 
   &:hover,
   &:focus-visible {
-    background: var(--aw-surface);
+    background: var(--aw-surface-hover);
     border-color: var(--aw-link);
-    color: var(--aw-link);
-    text-decoration: none;
+    color: var(--aw-link) !important;
+    text-decoration: none !important;
   }
 
-  &:active {
-    background: var(--aw-border-light);
+  &.is-active {
+    background: var(--aw-brand-soft);
+    border-color: var(--aw-link);
+    color: var(--aw-link) !important;
+  }
+
+  &.pdf-btn-primary {
+    background: var(--aw-link);
+    border-color: var(--aw-link);
+    color: #ffffff !important;
+
+    &:hover {
+      background: var(--aw-link-hover);
+      border-color: var(--aw-link-hover);
+      color: #ffffff !important;
+    }
   }
 }
 
 .pdf-embed {
-  border: 1px solid var(--aw-border-light);
   background: var(--aw-surface);
 
-  iframe {
+  iframe,
+  embed,
+  object {
     display: block;
     width: 100%;
     height: 82vh;
-    min-height: 560px;
+    min-height: 580px;
     border: 0;
+    background: #ffffff;
+    transition: filter 0.2s ease;
   }
 
-  // 全屏时铺满屏幕，不留内嵌时的留白
+  // 暗色护眼柔和反色（防止夜间阅读白底 PDF 刺眼）
+  &.is-inverted iframe,
+  &.is-inverted embed,
+  &.is-inverted object {
+    filter: invert(0.88) hue-rotate(180deg);
+  }
+
   &:fullscreen,
   &:-webkit-full-screen {
     width: 100vw;
     height: 100vh;
     border: 0;
-    background: #fff;
+    background: #13161a;
 
     iframe {
       height: 100vh;
@@ -335,24 +922,30 @@ a.tag-link {
   }
 }
 
-// LaTeX 笔记：源码下载
+.pdf-mobile-hint {
+  display: none;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.78rem;
+  color: var(--aw-text-sub);
+  border-top: 1px solid var(--aw-border-light);
+  background: var(--aw-bg);
+}
+
 .tex-source {
   margin: 0 0 1.1rem;
 }
 
-// docx 正在云端转换时的占位提示
 .pdf-pending {
   margin: 1.2rem 0;
-  padding: 1.1rem 1.3rem;
+  padding: 1rem 1.2rem;
   border: 1px solid var(--aw-border-light);
   border-left: 3px solid var(--aw-link);
   background: var(--aw-surface);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: var(--aw-text-sub);
 
   p {
-    margin: 0 0 0.45rem;
-
+    margin: 0 0 0.4rem;
     &:last-child {
       margin-bottom: 0;
     }
@@ -368,13 +961,13 @@ a.tag-link {
 table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1em 0;
-  font-size: 0.9rem;
+  margin: 1.1em 0;
+  font-size: 0.88rem;
   border: 1px solid var(--aw-border);
 
   th,
   td {
-    padding: 0.42em 0.7em;
+    padding: 0.48em 0.75em;
     border: 1px solid var(--aw-border-light);
     text-align: left;
     vertical-align: top;
@@ -382,42 +975,42 @@ table {
 
   th {
     background: var(--aw-surface);
-    font-weight: 700;
+    font-weight: 600;
     color: var(--aw-text);
-    border-color: var(--aw-border);
+    border-bottom: 1px solid var(--aw-border);
     white-space: nowrap;
   }
 }
 
-// ---------------------------------------------- 信息框（ArchWiki 的 note 样式）
+// ---------------------------------------------- 信息框（Callout）
 
 .callout {
-  margin: 1em 0;
-  padding: 0.55em 0.9em;
+  margin: 1.1em 0;
+  padding: 0.65em 0.95em;
   border: 1px solid var(--aw-border-light);
   border-left: 3px solid var(--aw-border);
+  border-radius: 0 3px 3px 0;
   background: var(--aw-surface);
 
   .callout-title {
     display: flex;
     align-items: center;
-    gap: 0.4em;
+    gap: 0.45em;
     font-size: 0.9rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--aw-text);
   }
 
   .callout-title-inner {
-    font-weight: 700;
-
+    font-weight: 600;
     p {
       margin: 0;
     }
   }
 
   .callout-content {
-    margin-top: 0.3em;
-    font-size: 0.92rem;
+    margin-top: 0.35em;
+    font-size: 0.9rem;
 
     p:first-child {
       margin-top: 0;
@@ -439,13 +1032,13 @@ table {
 .callout.hint,
 .callout.success,
 .callout[data-callout="tip"] {
-  border-left-color: #14866d;
+  border-left-color: var(--st-stable);
 }
 
 .callout.warning,
 .callout.caution,
 .callout[data-callout="warning"] {
-  border-left-color: #ac6600;
+  border-left-color: var(--st-stale);
 }
 
 .callout.danger,
@@ -454,12 +1047,12 @@ table {
   border-left-color: #b32424;
 }
 
-// ---------------------------------------------- 代码与引用
+// ---------------------------------------------- 代码块
 
 code {
   font-family: var(--codeFont);
-  font-size: 0.86em;
-  padding: 0.1em 0.3em;
+  font-size: 0.85em;
+  padding: 0.1em 0.32em;
   background: var(--aw-code-bg);
   border: 1px solid var(--aw-border-light);
   border-radius: 2px;
@@ -468,32 +1061,20 @@ code {
 pre {
   border: 1px solid var(--aw-border-light);
   background: var(--aw-code-bg) !important;
-  padding: 0.8em 0.9em;
+  padding: 0.85em 0.95em;
   overflow-x: auto;
-  line-height: 1.55;
-  border-radius: 2px;
+  line-height: 1.58;
+  border-radius: 3px;
 
   > code {
     border: none;
     background: transparent;
     padding: 0;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
   }
 }
 
-blockquote {
-  margin: 1em 0;
-  padding: 0.2em 0.9em;
-  border-left: 3px solid var(--aw-border-light);
-  color: var(--aw-text-sub);
-  background: transparent;
-
-  p {
-    margin: 0.35em 0;
-  }
-}
-
-// ---------------------------------------------- 侧边栏与导航
+// ---------------------------------------------- 侧边栏、目录与关系图
 
 .sidebar {
   background: transparent !important;
@@ -502,22 +1083,24 @@ blockquote {
 }
 
 .page-title a {
-  font-family: var(--headerFont);
-  font-weight: 600;
+  font-family: var(--serifFont);
+  font-weight: 700;
   color: var(--aw-text);
-  font-size: 1.05rem;
+  font-size: 1.06rem;
+  letter-spacing: -0.01em;
 
   &:hover {
+    color: var(--aw-link);
     text-decoration: none;
   }
 }
 
 .explorer {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 
   .folder-container,
   .nav-file-title {
-    padding: 0.14rem 0.25rem;
+    padding: 0.16rem 0.3rem;
     border-radius: 2px;
     border-left: 2px solid transparent;
 
@@ -529,8 +1112,9 @@ blockquote {
   .nav-file-title[aria-current="page"],
   .nav-file-title.active {
     border-left-color: var(--aw-link);
-    background: var(--aw-surface);
+    background: var(--aw-brand-soft);
     color: var(--aw-link);
+    font-weight: 600;
   }
 
   .folder-title {
@@ -539,22 +1123,23 @@ blockquote {
   }
 
   ul {
-    padding-left: 0.9rem;
+    padding-left: 0.85rem;
   }
 }
 
-// 右侧目录
+// 右侧目录：去掉整行厚重灰底块，改为极简 2px 左侧蓝线指示
 .toc {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 
-  .toc-header {
+  .toc-header,
+  button.toc-header {
     font-weight: 700;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     letter-spacing: 0.04em;
     color: var(--aw-text-sub);
     border-bottom: 1px solid var(--aw-border-light);
-    padding-bottom: 0.25rem;
-    margin-bottom: 0.4rem;
+    padding-bottom: 0.3rem;
+    margin-bottom: 0.45rem;
   }
 
   ul {
@@ -563,48 +1148,96 @@ blockquote {
   }
 
   li {
-    margin: 0.1rem 0;
+    margin: 0.08rem 0;
 
     a {
       display: block;
-      padding: 0.1rem 0.35rem;
+      padding: 0.16rem 0.5rem;
       color: var(--aw-text-sub);
+      background: transparent !important;
       border-left: 2px solid transparent;
+      text-decoration: none !important;
+      line-height: 1.45;
+      transition: color 0.15s ease, border-color 0.15s ease;
 
       &:hover {
-        color: var(--aw-link);
-        text-decoration: none;
-        background: var(--aw-surface);
+        color: var(--aw-text);
+        border-left-color: var(--aw-border);
       }
 
       &.in-view {
         color: var(--aw-link);
         border-left-color: var(--aw-link);
-        background: var(--aw-surface);
+        font-weight: 600;
+        opacity: 1;
       }
     }
   }
 }
 
+// 局部关系图谱（Graph View）精修
+.graph {
+  .graph-outer {
+    border: 1px solid var(--aw-border-light);
+    border-radius: 3px;
+    background: var(--aw-surface);
+    height: 190px;
+  }
+
+  h3 {
+    font-family: var(--bodyFont);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--aw-text-sub);
+  }
+}
+
+.backlinks {
+  h3 {
+    font-family: var(--bodyFont);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--aw-text-sub);
+  }
+
+  ul li a {
+    font-size: 0.82rem;
+    font-weight: 400;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+}
+
 // 搜索框
 .search-container {
-  background: var(--light) !important;
+  background: var(--aw-bg) !important;
   border: 1px solid var(--aw-border);
-  border-radius: 2px;
+  border-radius: 3px;
   backdrop-filter: none;
-  box-shadow: none;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+// 词条悬停预览卡（Popover）
+.popover > .popover-inner {
+  background: var(--aw-bg);
+  border: 1px solid var(--aw-border);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
 }
 
 // ---------------------------------------------- 页面头部
 
 .breadcrumb-container {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--aw-text-sub);
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
 
   .breadcrumb-element {
     a {
       color: var(--aw-link);
+      font-weight: 400;
 
       &:hover {
         text-decoration: underline;
@@ -612,9 +1245,9 @@ blockquote {
     }
 
     &::after {
-      content: "›";
-      margin: 0 0.3em;
-      color: var(--aw-text-sub);
+      content: "/";
+      margin: 0 0.35em;
+      color: var(--aw-border);
     }
 
     &:last-child::after {
@@ -624,73 +1257,109 @@ blockquote {
 }
 
 .article-title {
-  font-family: var(--headerFont);
+  font-family: var(--serifFont);
   font-size: 1.85rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--aw-text);
-  margin-bottom: 0.25rem;
-  padding-bottom: 0.3rem;
+  line-height: 1.3;
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--aw-border);
 }
 
 .content-meta {
   font-size: 0.8rem;
   color: var(--aw-text-sub);
+  margin-bottom: 0.55rem;
 }
 
-// 顶部留白收紧
 #quartz-body .sidebar {
-  padding-top: 2.5rem;
+  padding-top: 2.3rem;
 }
 
 #quartz-body .page-header {
-  margin-top: 2.5rem;
+  margin-top: 2.3rem;
 }
 
 @media all and (max-width: 800px) {
   #quartz-body .sidebar.left {
-    padding-top: 1.2rem;
+    padding-top: 1.1rem;
   }
   #quartz-body .page-header {
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
   }
 }
 
-// ---------------------------------------------- 评论与页脚
+// ---------------------------------------------- 评论与页脚（修复双分割线）
+
+#quartz-body .center > hr {
+  border: none;
+  border-top: 1px solid var(--aw-border-light);
+  margin: 2rem auto 1.2rem;
+}
 
 .giscus {
-  margin-top: 2.2rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--aw-border-light);
+  margin-top: 0.8rem;
+  padding-top: 0.4rem;
+  border-top: none;
 }
 
 .page-footer {
   font-size: 0.8rem;
   color: var(--aw-text-sub);
-  border-top: 1px solid var(--aw-border-light);
-  margin-top: 1.8rem;
-  padding-top: 0.8rem;
+  border-top: none;
+  margin-top: 0.5rem;
+  padding-top: 0;
+}
+
+footer {
+  font-size: 0.78rem;
+  color: var(--aw-text-sub);
+  opacity: 0.88;
 }
 
 @media all and (max-width: 800px) {
   .article-title {
-    font-size: 1.5rem;
+    font-size: 1.48rem;
+  }
+}
+
+// ---------------------------------------------- 图片放大 Lightbox
+
+.aw-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: rgba(12, 15, 19, 0.86);
+  cursor: zoom-out;
+
+  &.is-open {
+    display: flex;
+  }
+
+  img {
+    max-width: 94vw;
+    max-height: 86vh;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+    background: #ffffff;
+  }
+
+  .aw-lightbox-hint {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.75);
   }
 }
 
 // ---------------------------------------------- 侧边栏：更窄 + 可折叠
-//
-// Quartz 默认两侧各 320px，这里收到 15rem(240px)，和 ArchWiki 的窄侧栏接近；
-// 折叠状态写在 <html data-sidebar-left/right="collapsed"> 上，由
-// quartz/components/scripts/sidebarToggle.ts 负责切换并存进 localStorage。
 
-:root {
-  --aw-sidebar: 15rem; // 240px，想再宽/窄只改这一行
-  --aw-toggle-size: 1.3rem;
-}
-
-// 窄栏之后两侧 2rem 的内边距太占地方，收到 1.1rem；
-// 外侧再多留一点，正好给贴边的折叠按钮让位（按钮宽 21px）
 #quartz-body .sidebar {
   padding-left: 1.1rem;
   padding-right: 1.1rem;
@@ -704,11 +1373,8 @@ blockquote {
   padding-right: 1.55rem;
 }
 
-// 中间列用 minmax(0, 1fr) 而不是 Quartz 默认的 auto：轨道尺寸确定，正文宽度不会跳。
-// 404 / full-width 这类框架页（data-frame）本来就不走三栏，排除掉，别把它们的宽度也改坏。
 $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz-body";
 
-// 桌面：左栏 / 正文 / 右栏 三列
 @media all and (min-width: 1200px) {
   #{$awBody} {
     grid-template-columns: var(--aw-sidebar) minmax(0, 1fr) var(--aw-sidebar);
@@ -727,9 +1393,6 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
     grid-template-columns: 0 minmax(0, 1fr) 0;
   }
 
-  // 注意：这里不能用 display:none。.center 在 Quartz 里是「自动放置」的网格项，
-  // 侧栏一旦 display:none 就会腾出它那一格，正文会被自动塞进 0 宽的列里变成一条竖线。
-  // 用 visibility + overflow 保留占位，只让它看不见。
   html[data-sidebar-left="collapsed"] #quartz-body .sidebar.left,
   html[data-sidebar-right="collapsed"] #quartz-body .sidebar.right {
     visibility: hidden;
@@ -740,7 +1403,6 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
   }
 }
 
-// 平板：只有左栏占列，右侧栏在正文下方，直接整块收掉即可
 @media all and (min-width: 800px) and (max-width: 1199.98px) {
   #{$awBody} {
     grid-template-columns: var(--aw-sidebar) minmax(0, 1fr);
@@ -763,16 +1425,14 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
   }
 }
 
-// 手机上永远是单列，不吃折叠状态
 @media all and (max-width: 799.98px) {
   .sidebar-toggle {
     display: none !important;
   }
 }
 
-// 贴在视口左右边缘的收起/展开小按钮
 .sidebar-toggle {
-  display: none; // JS 检测到确实有侧栏时才加 .is-visible
+  display: none;
   position: fixed;
   top: 50%;
   transform: translateY(-50%);
@@ -783,10 +1443,10 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
   height: 2.6rem;
   padding: 0;
   border: 1px solid var(--aw-border-light);
-  background: var(--light);
+  background: var(--aw-bg);
   color: var(--aw-text-sub);
   cursor: pointer;
-  opacity: 0.8;
+  opacity: 0.78;
   transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
 
   &[data-side="left"] {
@@ -807,7 +1467,7 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
 
   &:hover {
     opacity: 1;
-    background: var(--highlight);
+    background: var(--aw-surface);
     color: var(--aw-link);
   }
 
@@ -815,7 +1475,6 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
     transition: transform 0.18s ease;
   }
 
-  // 箭头方向：展开时指向自己要收起的那一侧
   &[data-side="right"] svg {
     transform: scaleX(-1);
   }
@@ -837,23 +1496,6 @@ html[data-sidebar-right="collapsed"] .sidebar-toggle[data-side="right"] svg {
 }
 
 // ---------------------------------------------- 维护状态徽标
-//
-// 由本地插件 plugins/note-status 把 frontmatter 的 status 渲染成一段 HTML，
-// 这里只负责长相：语义不是靠颜色，而是靠左边的色条 + 文字说清楚。
-
-:root {
-  --st-stable: #14866d;
-  --st-growing: #3366cc;
-  --st-seed: #72777d;
-  --st-stale: #a8621b;
-}
-
-html[saved-theme="dark"] {
-  --st-stable: #5cc9a7;
-  --st-growing: #7aa9dd;
-  --st-seed: #9aa0a6;
-  --st-stale: #d9a05f;
-}
 
 .note-status {
   --st: var(--st-seed);
@@ -861,39 +1503,35 @@ html[saved-theme="dark"] {
   align-items: baseline;
   gap: 0.4rem;
   margin: 0 0 1.2rem;
-  padding: 0.1rem 0.6rem 0.14rem 0.5rem;
+  padding: 0.14rem 0.65rem 0.16rem 0.55rem;
   border: 1px solid var(--aw-border-light);
   border-left: 3px solid var(--st);
   border-radius: 2px;
   background: color-mix(in srgb, var(--st) 7%, transparent);
   font-size: 0.78rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: var(--aw-text-sub);
-  text-decoration: none;
+  text-decoration: none !important;
   overflow-wrap: break-word;
 
   &:hover,
   &:focus-visible {
-    text-decoration: none;
+    text-decoration: none !important;
     background: color-mix(in srgb, var(--st) 14%, transparent);
   }
 
   &[data-status="stable"] {
     --st: var(--st-stable);
   }
-
   &[data-status="growing"] {
     --st: var(--st-growing);
   }
-
   &[data-status="seed"] {
     --st: var(--st-seed);
   }
-
   &[data-status="stale"] {
     --st: var(--st-stale);
   }
-
   &[data-status="unknown"] {
     --st: var(--st-seed);
     border-left-style: dashed;
@@ -903,8 +1541,8 @@ html[saved-theme="dark"] {
 }
 
 .note-status-dot {
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.44rem;
+  height: 0.44rem;
   border-radius: 50%;
   background: var(--st);
   align-self: center;
@@ -920,23 +1558,17 @@ html[saved-theme="dark"] {
   color: var(--aw-border);
 }
 
-// 状态总览页（tools/build-status.mjs 生成）的表格别太宽
-.markdown-preview-view table {
-  max-width: 100%;
-}
+// ---------------------------------------------- 移动端适配
 
-// ---------------------------------------------- 移动端
-
-// 手机上的目录：由 siteEnhance.ts 把右栏的 TOC 复制成 <details>
 .mobile-toc {
   margin: 0 0 1.2rem;
   border: 1px solid var(--aw-border-light);
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--aw-surface);
 
   & > summary {
-    padding: 0.45rem 0.7rem;
-    font-size: 0.88rem;
+    padding: 0.48rem 0.75rem;
+    font-size: 0.86rem;
     font-weight: 600;
     color: var(--aw-text);
     cursor: pointer;
@@ -958,10 +1590,10 @@ html[saved-theme="dark"] {
 
   .toc {
     margin: 0;
-    padding: 0 0.7rem 0.6rem;
+    padding: 0 0.75rem 0.65rem;
     border: none;
     background: transparent;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
   }
 
   ul {
@@ -971,25 +1603,17 @@ html[saved-theme="dark"] {
 }
 
 @media all and (max-width: 799.98px) {
-  // ----------------------------------------------------------
-  // 顶栏：一行（目录按钮 · 站名 · 图标），跟着页面一起滚走
-  //
-  // Quartz 的 ExplorerComponent 自带一条
-  //   .page>#quartz-body .sidebar.left:has(.explorer) { position: sticky }
-  // 它写在组件 CSS 里，加载顺序排在 custom.scss 之后，会把整条顶栏钉死在屏幕
-  // 顶端 —— 正文往上滚就被站名那一行压住。这里用更高的特异性把它拉回文档流。
-  // ----------------------------------------------------------
   html #quartz-root.page > #quartz-body .sidebar.left:has(.explorer),
   html .page > #quartz-body .sidebar.left {
     position: static;
     height: auto;
     min-height: 0;
     box-sizing: border-box;
-    padding: 0.5rem 1rem 0.45rem;
+    padding: 0.65rem 1rem 0.5rem;
     gap: 0.5rem;
     flex-wrap: nowrap;
     align-items: center;
-    background: var(--light);
+    background: var(--aw-bg);
     border-bottom: 1px solid var(--aw-border-light);
   }
 
@@ -1018,7 +1642,6 @@ html[saved-theme="dark"] {
     gap: 0.15rem;
   }
 
-  // 文件树收成一个菜单按钮（点开才展开，默认不占高度）
   .sidebar.left .explorer {
     order: 0;
     flex: 0 0 auto;
@@ -1043,14 +1666,12 @@ html[saved-theme="dark"] {
       padding: 0;
     }
 
-    // 展开后不要顶到半个屏幕高
     .explorer-content {
       max-height: 60vh;
       overflow-y: auto;
     }
   }
 
-  // 手指点得到：图标按钮统一 2.25rem 的命中区
   .explorer-toggle,
   .darkmode,
   .readermode,
@@ -1063,56 +1684,23 @@ html[saved-theme="dark"] {
     padding: 0;
   }
 
-  // ----------------------------------------------------------
-  // 正文：手机上 15px 太挤，回到 16px；层级按 md 的 h1/h2/h3 走
-  // ----------------------------------------------------------
-  .page-header {
-    margin-top: 0.9rem;
-  }
-
-  .article-title {
-    font-size: 1.6rem;
-    line-height: 1.3;
-  }
-
-  .content-meta {
-    font-size: 0.82rem;
-  }
-
+  article,
   .markdown-preview-view,
   .markdown-rendered {
-    font-size: 1rem;
-    line-height: 1.75;
-
-    p,
-    li {
-      line-height: 1.75;
-    }
+    font-size: 0.98rem;
+    line-height: 1.8;
 
     h1 {
-      font-size: 1.4rem;
-      margin-top: 1.9em;
+      font-size: 1.38rem;
     }
-
     h2 {
-      font-size: 1.2rem;
-      margin-top: 1.6em;
+      font-size: 1.18rem;
     }
-
     h3 {
-      font-size: 1.05rem;
-      margin-top: 1.4em;
-    }
-
-    h4 {
-      font-size: 0.97rem;
+      font-size: 1.04rem;
     }
   }
 
-  // ----------------------------------------------------------
-  // 宽内容：表格 / 代码 / 图片
-  // ----------------------------------------------------------
-  // 表格由 siteEnhance.ts 包一层 .table-wrap，这里给滚动条
   .table-wrap {
     margin: 1rem 0;
     overflow-x: auto;
@@ -1124,66 +1712,50 @@ html[saved-theme="dark"] {
     }
   }
 
-  .markdown-preview-view table {
-    font-size: 0.92rem;
-  }
-
   pre {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  img {
-    max-width: 100%;
-    box-sizing: border-box;
-    height: auto;
-  }
-
-  blockquote {
-    margin-left: 0;
-    margin-right: 0;
-  }
-
-  // --- 论文 PDF：手机上 82vh 太高，压到 68vh ---
+  // 手机端 PDF 优化：缩短 iframe 高度并展示清晰提示，优先引导新标签/下载
   .pdf-embed iframe {
-    height: 68vh;
-    min-height: 420px;
+    height: 62vh;
+    min-height: 380px;
+  }
+
+  .pdf-mobile-hint {
+    display: block;
   }
 
   .pdf-btn {
-    padding: 0.4rem 0.8rem;
-    font-size: 0.85rem;
+    padding: 0.36rem 0.72rem;
+    font-size: 0.82rem;
   }
 
-  // --- 状态徽标：窄屏折行不撑破 ---
   .note-status {
     font-size: 0.75rem;
     margin-bottom: 1rem;
   }
 }
 
-// 很窄的手机（iPhone SE 一代那种），搜索只留图标
 @media all and (max-width: 420px) {
   .search-button p {
     display: none;
   }
-
   .note-status-hint {
     display: none;
   }
 }
 
 @media print {
+  body::before,
   .sidebar,
   header,
   .giscus,
-  .breadcrumb-container {
-    display: none !important;
-  }
-  .sidebar-toggle {
-    display: none !important;
-  }
-  .mobile-toc {
+  .breadcrumb-container,
+  .sidebar-toggle,
+  .mobile-toc,
+  .aw-lightbox {
     display: none !important;
   }
 }
