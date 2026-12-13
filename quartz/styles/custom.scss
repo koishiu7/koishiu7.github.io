@@ -238,7 +238,7 @@ html[saved-theme="dark"] article img {
 
 // ---------------------------------------------- 链接（彻底告别蓝底荧光笔胶带感）
 
-a.internal {
+a.internal:not(.pdf-btn):not(.wiki-start-card):not(.tag-link) {
   background-color: transparent !important;
   padding: 0 !important;
   border-radius: 0 !important;
@@ -842,15 +842,16 @@ a.tag-link {
   margin: 0;
 }
 
-.pdf-btn {
+.pdf-btn,
+.pdf-toolbar a.pdf-btn {
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.24rem 0.65rem;
+  padding: 0.24rem 0.65rem !important;
   border: 1px solid var(--aw-border);
-  border-radius: 2px;
-  background: var(--aw-bg);
+  border-radius: 2px !important;
+  background-color: var(--aw-bg) !important;
   color: var(--aw-body) !important;
   font-family: inherit;
   font-size: 0.8rem;
@@ -862,25 +863,25 @@ a.tag-link {
 
   &:hover,
   &:focus-visible {
-    background: var(--aw-surface-hover);
+    background-color: var(--aw-surface-hover) !important;
     border-color: var(--aw-link);
     color: var(--aw-link) !important;
     text-decoration: none !important;
   }
 
   &.is-active {
-    background: var(--aw-brand-soft);
+    background-color: var(--aw-brand-soft) !important;
     border-color: var(--aw-link);
     color: var(--aw-link) !important;
   }
 
   &.pdf-btn-primary {
-    background: var(--aw-link);
+    background-color: var(--aw-link) !important;
     border-color: var(--aw-link);
     color: #ffffff !important;
 
     &:hover {
-      background: var(--aw-link-hover);
+      background-color: var(--aw-link-hover) !important;
       border-color: var(--aw-link-hover);
       color: #ffffff !important;
     }
@@ -1211,6 +1212,20 @@ pre {
 }
 
 // 搜索框
+.search > .search-button {
+  background-color: var(--aw-surface);
+  border: 1px solid var(--aw-border-light);
+  border-radius: 3px;
+
+  > p {
+    color: var(--aw-text-sub);
+  }
+
+  &:hover {
+    border-color: var(--aw-border);
+  }
+}
+
 .search-container {
   background: var(--aw-bg) !important;
   border: 1px solid var(--aw-border);
