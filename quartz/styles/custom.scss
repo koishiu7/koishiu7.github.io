@@ -1440,10 +1440,20 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
   }
 }
 
+@media all and (max-width: 1199.98px) {
+  .sidebar-toggle[data-side="right"] {
+    display: none !important;
+  }
+}
+
 @media all and (max-width: 799.98px) {
   .sidebar-toggle {
     display: none !important;
   }
+}
+
+html[reader-mode="on"] .sidebar-toggle {
+  display: none !important;
 }
 
 .sidebar-toggle {
@@ -1451,11 +1461,11 @@ $awBody: ".page:not([data-frame=minimal]):not([data-frame=full-width]) > #quartz
   position: fixed;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 5;
+  z-index: 30;
   align-items: center;
   justify-content: center;
-  width: var(--aw-toggle-size);
-  height: 2.6rem;
+  width: 1.45rem;
+  height: 2.8rem;
   padding: 0;
   border: 1px solid var(--aw-border-light);
   background: var(--aw-bg);

@@ -13,7 +13,8 @@ export const siteEnhanceAfterDOMLoaded = `
   if (window.__awSiteEnhance) return
   window.__awSiteEnhance = true
 
-  var MOBILE = window.matchMedia("(max-width: 799.98px)")
+  // Quartz 在 1200px 以下会隐藏右侧目录，这里自动在正文顶部补出可折叠目录
+  var INLINE_TOC = window.matchMedia("(max-width: 1199.98px)")
   var PDF_INVERT_KEY = "aw-pdf-invert"
 
   // ---------- 1. 表格横向滚动 ----------
@@ -32,7 +33,7 @@ export const siteEnhanceAfterDOMLoaded = `
     var existing = document.querySelector(".mobile-toc")
     var toc = document.querySelector("#quartz-body .sidebar.right .toc")
 
-    if (!MOBILE.matches || !toc) {
+    if (!INLINE_TOC.matches || !toc) {
       if (existing) existing.remove()
       return
     }
@@ -204,7 +205,7 @@ export const siteEnhanceAfterDOMLoaded = `
   document.addEventListener("nav", run)
 
   var onChange = function () { buildMobileToc() }
-  if (MOBILE.addEventListener) MOBILE.addEventListener("change", onChange)
-  else if (MOBILE.addListener) MOBILE.addListener(onChange)
+  if (INLINE_TOC.addEventListener) INLINE_TOC.addEventListener("change", onChange)
+  else if (INLINE_TOC.addListener) INLINE_TOC.addListener(onChange)
 })()
 `

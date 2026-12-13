@@ -66,11 +66,21 @@ export const sidebarToggleAfterDOMLoaded = `
     return btn
   }
 
+  function hasVisibleContent(el) {
+    if (!el) return false
+    if (el.children.length === 0) return false
+    return Array.prototype.some.call(el.children, function (c) {
+      return c.textContent.trim().length > 0 || c.querySelector("canvas, svg, input, button, a")
+    })
+  }
+
   function sync() {
-    ["left", "right"].forEach(function (side) {
+    var readerOn = root.getAttribute("reader-mode") === "on"
+    var narrowRight = window.innerWidth < 1200
+    ;["left", "right"].forEach(function (side) {
       var el = sidebarEl(side)
-      // 有些页面没有侧栏（404 / 文件夹页 / 手机单列），没有就不显示按钮
-      if (!el) {
+      // 404 / 文件夹页 / 标签页（右侧栏为空）/ 阅读模式 / 1200px 以下右栏已沉底 → 隐藏按钮，避免点不动
+      if (!hasVisibleContent(el) || readerOn || (side === "right" && narrowRight)) {
         if (btns[side]) btns[side].classList.remove("is-visible")
         return
       }
@@ -87,19 +97,25 @@ export const sidebarToggleAfterDOMLoaded = `
 
   document.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (root.getAttribute("reader-mode") === "on") return
     var t = e.target
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return
     if (e.key === "[") {
-      if (sidebarEl("left")) setCollapsed("left", !isCollapsed("left"))
+      if (hasVisibleContent(sidebarEl("left"))) setCollapsed("left", !isCollapsed("left"))
       e.preventDefault()
     } else if (e.key === "]") {
-      if (sidebarEl("right")) setCollapsed("right", !isCollapsed("right"))
+      if (window.innerWidth >= 1200 && hasVisibleContent(sidebarEl("right"))) {
+        setCollapsed("right", !isCollapsed("right"))
+      }
       e.preventDefault()
     }
   })
 
   sync()
-  // SPA 换页后 DOM 重绘，按钮可能被换掉，重新同步一次
   document.addEventListener("nav", sync)
+  window.addEventListener("resize", sync)
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["reader-mode"] })
+  }
 })()
 `
