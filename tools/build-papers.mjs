@@ -83,6 +83,32 @@ function psQuote(s) {
   return `'${s.replace(/'/g, "''")}'`
 }
 
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return ""
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function cleanPaperTitle(base) {
+  return base
+    .replace(/\s*\([^)]*z-lib[^)]*\)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+}
+
+function yamlStr(s) {
+  return JSON.stringify(String(s))
+}
+
 // ---------------------------------------------------------------- 转换器
 
 /** 探测本机可用的转换器，按保真度排序 */
@@ -190,41 +216,60 @@ function convertWithOnlyOffice(bin, src, dst) {
 
 // ---------------------------------------------------------------- 预览页
 
-function previewMarkdown(title, slug, status) {
-  const url = `/assets/papers/${slug}.pdf`
-  // 「全屏放大」用内联 onclick，而不是 <script>：
-  // SPA 切换页面时插入的 <script> 不会执行，内联事件处理器却能正常工作。
+function previewMarkdown(rawTitle, slug, status, meta = {}) {
+  const title = cleanPaperTitle(rawTitle)
+  const rawUrl = `/assets/papers/${slug}.pdf`
+  const encodedUrl = encodeURI(rawUrl)
+  const sizeText = meta.size ? formatBytes(meta.size) : ""
+  const sourceLabel = meta.sourceType === "docx" ? "Word 自动转 PDF" : "PDF 原件"
+  const safeTitle = escapeHtml(title)
+
   return `---
-title: ${title}
-description: 论文 · 在线预览与下载
+title: ${yamlStr(title)}
+description: ${yamlStr(`论文 · ${sourceLabel}${sizeText ? `（${sizeText}）` : ""}`)}
 tags:
   - 论文
-${statusLine(status)}paperFile: ${url}
+  - PDF
+${statusLine(status)}paperFile: ${yamlStr(rawUrl)}
+${sizeText ? `paperSize: ${yamlStr(sizeText)}\n` : ""}paperSource: ${yamlStr(sourceLabel)}
 generated: true
 ---
 
 <div class="pdf-viewer">
-  <div class="pdf-toolbar">
-    <button type="button" class="pdf-btn" onclick="try{var t=this.closest('.pdf-viewer').querySelector('.pdf-embed');(t.requestFullscreen||t.webkitRequestFullscreen).call(t)}catch(e){}">全屏放大</button>
-    <a class="pdf-btn" href="${url}" target="_blank" rel="noopener" data-router-ignore>新标签页打开</a>
-    <a class="pdf-btn" href="${url}" download data-router-ignore>下载 PDF</a>
+  <div class="pdf-header">
+    <div class="pdf-meta">
+      <span class="pdf-badge">PDF</span>
+      <span class="pdf-name" title="${safeTitle}">${safeTitle}</span>
+      ${sizeText ? `<span class="pdf-size">${sizeText}</span>` : ""}
+      <span class="pdf-size">· ${sourceLabel}</span>
+    </div>
+    <div class="pdf-toolbar">
+      <button type="button" class="pdf-btn pdf-invert-btn" aria-pressed="false">护眼反色</button>
+      <button type="button" class="pdf-btn pdf-fullscreen-btn">全屏放大</button>
+      <a class="pdf-btn" href="${encodedUrl}" target="_blank" rel="noopener" data-router-ignore>新标签打开</a>
+      <a class="pdf-btn pdf-btn-primary" href="${encodedUrl}" download data-router-ignore>↓ 下载 PDF</a>
+    </div>
   </div>
-
   <div class="pdf-embed">
-    <iframe src="${url}" title="${title}" loading="lazy"></iframe>
+    <iframe src="${encodedUrl}#view=FitH" title="${safeTitle}" loading="lazy"></iframe>
+  </div>
+  <div class="pdf-mobile-hint">
+    移动端浏览器如未完整渲染内嵌 PDF，请直接点击上方「新标签打开」或「↓ 下载 PDF」。
   </div>
 </div>
 `
 }
 
 /** PDF 还没好时先占位，避免这条笔记在站点上凭空消失 */
-function pendingMarkdown(title, status) {
+function pendingMarkdown(rawTitle, status) {
+  const title = cleanPaperTitle(rawTitle)
   return `---
-title: ${title}
+title: ${yamlStr(title)}
 description: 论文 · 云端转换中
 tags:
   - 论文
-${statusLine(status)}generated: true
+${statusLine(status)}paperSource: "Word 自动转 PDF（转换中）"
+generated: true
 ---
 
 <div class="pdf-pending">
@@ -371,7 +416,26 @@ function main() {
         continue
       }
     }
-    if (!DRY) fs.writeFileSync(mdPath, previewMarkdown(base, slug, existingStatus(mdPath)), "utf-8")
+    if (!DRY) {
+      let size = 0
+      try {
+        size = fs.statSync(pdfTarget).size
+      } catch {
+        try {
+          size = fs.statSync(file).size
+        } catch {
+          size = 0
+        }
+      }
+      fs.writeFileSync(
+        mdPath,
+        previewMarkdown(base, slug, existingStatus(mdPath), {
+          size,
+          sourceType: ext === ".pdf" ? "pdf" : "docx",
+        }),
+        "utf-8",
+      )
+    }
     stats.pages++
   }
 

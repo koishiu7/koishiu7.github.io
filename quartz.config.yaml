@@ -4,8 +4,8 @@
 #  风格参考 ArchWiki：三栏布局 / 高信息密度 / 内容优先
 # ============================================================
 configuration:
-  pageTitle: "Koishiu7 的知识库"
-  pageTitleSuffix: ""
+  pageTitle: "Koishiu 哲学百科"
+  pageTitleSuffix: " · Koishiu 哲学百科"
   enableSPA: true
   enablePopovers: true
   locale: zh-CN
@@ -19,6 +19,9 @@ configuration:
     - .trash
     - .git
     - "未命名*"
+    - "**/未命名*"
+    - "Untitled*"
+    - "**/Untitled*"
 
   theme:
     # 使用系统/本地字体栈，不依赖 Google Fonts（国内访问更快）
@@ -39,27 +42,27 @@ configuration:
         name: "JetBrains Mono"
         weights: [400, 600]
 
-    # ArchWiki 蓝为主色，浅色偏冷白、深色偏石墨
+    # ArchWiki 理性学术蓝灰配色 × 斯坦福哲学百科排版秩序
     colors:
       lightMode:
         light: "#ffffff"
-        lightgray: "#f4f6f8"
-        gray: "#c9d1d9"
-        darkgray: "#4a5560"
-        dark: "#1b232b"
-        secondary: "#1793d1"
-        tertiary: "#0f6a99"
-        highlight: rgba(23, 147, 209, 0.12)
+        lightgray: "#f6f8fa"
+        gray: "#d0d7de"
+        darkgray: "#2d3640"
+        dark: "#171d24"
+        secondary: "#0f5c8a"
+        tertiary: "#093b59"
+        highlight: rgba(15, 92, 138, 0.08)
         textHighlight: "#fff23688"
       darkMode:
-        light: "#16181d"
-        lightgray: "#23262d"
-        gray: "#5c6470"
-        darkgray: "#b9c0c9"
-        dark: "#eef1f5"
-        secondary: "#5cb8ec"
-        tertiary: "#84a59d"
-        highlight: rgba(92, 184, 236, 0.15)
+        light: "#13161a"
+        lightgray: "#1a1e24"
+        gray: "#363e48"
+        darkgray: "#c5cdd6"
+        dark: "#eaeff5"
+        secondary: "#58ace0"
+        tertiary: "#8ac8ee"
+        highlight: rgba(88, 172, 224, 0.12)
         textHighlight: "#b3aa0288"
 
 plugins:
@@ -224,14 +227,14 @@ plugins:
 
   # ---------- 布局组件 ----------
 
-  # 左侧：文件夹树（ArchWiki 的侧边导航），默认展开到二级
+  # 左侧：文件夹树（ArchWiki 侧边导航），默认收起保持简洁，打开词条时自动展开当前路径
   - source: "@quartz-community/explorer"
     enabled: true
     options:
-      title: 浏览
-      folderDefaultState: open
+      title: 学科与目录
+      folderDefaultState: collapsed
       folderClickBehavior: collapse
-      useSavedState: false
+      useSavedState: true
     layout:
       position: left
       priority: 50
@@ -274,13 +277,37 @@ plugins:
       priority: 25
       display: mobile-only
 
-  # 右侧：目录 / 反向链接（ArchWiki 的 "在本页" 栏）
-  # 关系图默认关闭，需要时改 enabled: true 即可
+  # 右侧：目录 / 局部关系图 / 反向链接
   - source: "@quartz-community/graph"
-    enabled: false
+    enabled: true
+    options:
+      localGraph:
+        drag: true
+        zoom: true
+        depth: 1
+        scale: 1.1
+        repelForce: 0.5
+        centerForce: 0.3
+        linkDistance: 30
+        fontSize: 0.65
+        opacityScale: 1
+        removeTags: []
+        showTags: false
+      globalGraph:
+        drag: true
+        zoom: true
+        depth: -1
+        scale: 0.9
+        repelForce: 0.5
+        centerForce: 0.3
+        linkDistance: 30
+        fontSize: 0.6
+        opacityScale: 1
+        removeTags: []
+        showTags: false
     layout:
       position: right
-      priority: 10
+      priority: 40
 
   - source: "@quartz-community/backlinks"
     enabled: true
